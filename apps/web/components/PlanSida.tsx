@@ -174,7 +174,7 @@ export function PlanSida() {
 
   return (
     <>
-      {
+      {harUtkast || id !== null ? (
         <div className="savebar">
           {
             <div className="row-inline">
@@ -236,7 +236,7 @@ export function PlanSida() {
               : null}
           </p>
         </div>
-      }
+      ) : null}
       {harUtkast ? (
         <p className="draft-note">
           Det du fyller i finns kvar i den här fliken om du tittar på andra sidor, och försvinner

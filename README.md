@@ -1,11 +1,66 @@
-# Frihetsplan
+<p align="center">
+  <img src="apps/web/app/icon.svg" alt="" width="96" height="96">
+</p>
 
-A free retirement and financial-independence planner for Sweden: https://frihetsplan.se
+<h1 align="center">Frihetsplan</h1>
 
-It answers the questions a generic FIRE calculator gets wrong here: when a person can stop
-working, how their own savings bridge the years until each pension can start, in what order to
-draw things down, and what it costs in tax. The site is in Swedish. It gives information and
-calculations, not financial advice.
+<p align="center">
+  A free retirement and financial-independence planner for Sweden.<br>
+  <a href="https://frihetsplan.se"><strong>frihetsplan.se</strong></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/drakeaxelrod/frihetsplan/actions/workflows/ci.yml"><img src="https://github.com/drakeaxelrod/frihetsplan/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-0a4a33" alt="Licence: MIT"></a>
+  <a href="https://frihetsplan.se"><img src="https://img.shields.io/badge/site-frihetsplan.se-0a4a33" alt="Site: frihetsplan.se"></a>
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178c6" alt="TypeScript, strict mode">
+  <img src="https://img.shields.io/badge/accounts-none-0a4a33" alt="No accounts">
+  <img src="https://img.shields.io/badge/tracking-none-0a4a33" alt="No tracking">
+</p>
+
+<p align="center">
+  <a href="https://frihetsplan.se"><img src="docs/assets/frihetsplan.png" alt="The front page of frihetsplan.se: an example household with sliders for wage, saving, age to stop and spending, and a chart of where the money comes from each year" width="820"></a>
+</p>
+
+Frihetsplan answers the questions a generic FIRE calculator gets wrong in Sweden: when a
+person can stop working, how their own savings bridge the years until each pension can start,
+in what order to draw things down, and what it costs in tax. The site is in Swedish. It gives
+information and calculations, not financial advice.
+
+## What it does
+
+- **The whole plan** for one or two people: wage, saving, ISK, kapitalförsäkring and ordinary
+  accounts, allmän pension, tjänstepension and private pensions, taxed year by year with the
+  rules of the income year.
+- **The earliest year to stop**, under three assumptions about return, shown as a range and
+  never as a promise.
+- **What it takes**: the saving needed to stop in a year of your choosing, the margin in
+  today's saving, and what a larger purchase or a change in spending does to the year.
+- **What the plan can take**: a fall in the markets, lower pensions, a longer life, and the
+  plan run through every historical period of Swedish stock returns.
+- **Withdrawals**: what is taken from which account each year, and what another order costs
+  in tax.
+- **Following the plan**: check-ins of what the accounts are worth, and how the earliest year
+  has moved since.
+- **Smaller calculators**: ISK tax, tax on wage and pension, salary sacrifice against ISK,
+  working less, and when the pensions can start.
+
+Every result opens to show its steps and the rules behind it, and every figure the
+calculations use is listed with its source and the date it was read on
+[frihetsplan.se/kallor](https://frihetsplan.se/kallor/).
+
+## How it is built
+
+- **No backend, no accounts, no tracking.** Everything is calculated in the browser. Plans a
+  visitor saves stay in that browser's own storage and can be taken out as a file.
+- **Every figure is sourced.** Tax rates, thresholds, base amounts and pension ages live in
+  `packages/rules/data/<year>/`, each with the official source and the date it was read. A
+  scheduled job compares them with the sources.
+- **Money is never a float.** Amounts are integer öre, rates are exact decimals, and every
+  rounding is explicit.
+- **Tested against worked examples** from the official sources, against Skatteverket's own
+  calculator for invented personas, and with an independent review of every calculation
+  change.
 
 ## What is in here
 
@@ -32,8 +87,7 @@ pnpm lint
 pnpm --filter web dev    # the website on localhost
 ```
 
-There is no backend and there are no accounts. Everything is calculated in the browser, and
-plans a visitor saves stay in that browser's own storage (`apps/web/lib/lagring.ts`).
+There is nothing else to set up: no database, no keys, no environment variables.
 
 ## Notes
 

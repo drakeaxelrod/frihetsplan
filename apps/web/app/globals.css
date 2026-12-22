@@ -5235,3 +5235,58 @@ table.years.sources-table th:last-child {
 .trust span {
   flex: none;
 }
+
+/* Five calculators and six shortcuts: whole rows, no card left alone on a row of its own. */
+@media (min-width: 75rem) {
+  .cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 74.99rem) {
+  .cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .cards li {
+    grid-column: span 2;
+  }
+
+  .cards li.featured {
+    grid-column: 1 / -1;
+  }
+
+  /* After the banner come five cards: three on a row, then two that share the next. */
+  .cards li:nth-child(5):nth-last-child(2),
+  .cards li:nth-child(6):last-child {
+    grid-column: span 3;
+  }
+}
+
+@media (min-width: 48rem) {
+  .section-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 30rem) and (max-width: 47.99rem) {
+  .section-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A field most people leave alone, folded away under its question. */
+.optional-field {
+  grid-column: 1 / -1;
+}
+
+.optional-field > summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.optional-field[open] > summary {
+  margin-bottom: var(--s-3);
+}

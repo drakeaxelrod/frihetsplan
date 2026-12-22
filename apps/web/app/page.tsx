@@ -24,7 +24,6 @@ export default function Home() {
   const ex = exempel();
   const isk = exempelIsk();
   const up = exempelUppfoljning();
-  const tidigare = up.tidigare[1];
   return (
     <>
       <section className="hero">
@@ -265,118 +264,61 @@ export default function Home() {
         </div>
       </Reveal>
 
-      <Reveal className="section" id="konto">
+      <Reveal className="section" id="gratis">
         <div className="section-head">
-          <h2>Räkna ut när du kan sluta jobba. Följ vägen dit.</h2>
-          <p>Allt är gratis och inget konto behövs. Det du sparar stannar i din webbläsare.</p>
+          <h2>Det här kan du göra, gratis</h2>
+          <p>
+            Inget konto och ingen inloggning. Det du sparar stannar i din webbläsare, och du kan
+            hämta det som en fil.
+          </p>
         </div>
-        <ul className="proof">
+        <ul className="features">
           <li>
-            <h3>Nå ditt mål tidigare</h3>
-            <p className="proof-figure">
-              {tidigare?.krav.utfall === "spara_mer"
-                ? `${tidigare.krav.krPerManad.toLocaleString("sv-SE")} kr/mån`
-                : "0 kr/mån"}
-            </p>
+            <span className="icon">
+              <CheckIcon />
+            </span>
+            <h3>Räkna hela planen</h3>
             <p>
-              Så mycket mer sparande krävs i exemplet för att kunna sluta ett år tidigare
-              {tidigare ? `, ${String(tidigare.ar)}` : ""}.
+              En plan för en eller två personer, med tre antaganden om avkastning. Varje steg i
+              uträkningen går att granska.
             </p>
-            <Link href="/uppfoljning/#mal">Se uträkningen</Link>
           </li>
           <li>
-            <h3>Se vad planen behöver</h3>
-            <p className="proof-figure">
-              {up.marginal === null ? "–" : `${up.marginal.toLocaleString("sv-SE")} kr/mån`}
-            </p>
+            <span className="icon">
+              <CheckIcon />
+            </span>
+            <h3>Nå målet tidigare</h3>
             <p>
-              Så stor är frihetsmarginalen i exemplet med mellanantagandet. Med försiktig avkastning
-              är den en annan.
+              Se hur mycket mer per månad som krävs för att sluta ett år du väljer, och hur många år
+              ett större köp flyttar planen.
             </p>
-            <Link href="/uppfoljning/#mal">Se alla tre antagandena</Link>
           </li>
           <li>
+            <span className="icon">
+              <CheckIcon />
+            </span>
+            <h3>Pröva vad planen tål</h3>
+            <p>
+              Börsfall, lägre pension, ett längre liv och historiens börsår. Se också vad en annan
+              uttagsordning kostar i skatt.
+            </p>
+          </li>
+          <li>
+            <span className="icon">
+              <CheckIcon />
+            </span>
             <h3>Följ din utveckling</h3>
-            <p className="proof-figure">
-              {Math.abs(Math.round(up.skillnad)).toLocaleString("sv-SE")} kr
-            </p>
             <p>
-              Så långt {up.skillnad >= 0 ? "före" : "efter"} sin ursprungliga plan ligger sparandet
-              i exemplet vid senaste avstämningen.
+              Stäm av ditt verkliga sparande mot planen och se hur ditt tidigaste år flyttar sig.
             </p>
-            <Link href="/uppfoljning/#rapport">Se rapporten</Link>
-          </li>
-        </ul>
-        <ul className="plans">
-          <li className="highlight">
-            <h3>Gratis, utan konto</h3>
-            <p className="hint">
-              Alla räknare och hela planen. Sparar du en plan hamnar den i din webbläsare, inte hos
-              oss, och du kan hämta den som en fil.
-            </p>
-            <div className="plan-actions">
-              <Link href="/plan/" className="button">
-                Bygg din plan
-              </Link>
-              <Link href="/uppfoljning/">Utforska ett interaktivt exempel</Link>
-            </div>
-            <div className="outcomes">
-              <h4>Räkna</h4>
-              <ul className="checks">
-                <li>
-                  <CheckIcon />
-                  Bygg en plan för en eller två personer, med tre antaganden om avkastning
-                </li>
-                <li>
-                  <CheckIcon />
-                  Granska varje steg i uträkningen, med källa för varje siffra
-                </li>
-              </ul>
-              <h4>Nå ditt mål tidigare</h4>
-              <ul className="checks">
-                <li>
-                  <CheckIcon />
-                  Se hur mycket mer per månad som krävs för att sluta ett år du väljer
-                </li>
-                <li>
-                  <CheckIcon />
-                  Se när sparandet räcker utan fler insättningar, och hur mycket av dagens sparande
-                  planen behöver
-                </li>
-                <li>
-                  <CheckIcon />
-                  Se hur många år ett större köp flyttar planen
-                </li>
-              </ul>
-              <h4>Förstå vad planen tål</h4>
-              <ul className="checks">
-                <li>
-                  <CheckIcon />
-                  Pröva börsfall, lägre pension och ett längre liv, och historiens börsår
-                </li>
-                <li>
-                  <CheckIcon />
-                  Se hur höga utgifter planen håller för, och vad en annan uttagsordning kostar i
-                  skatt
-                </li>
-              </ul>
-              <h4>Följ din utveckling</h4>
-              <ul className="checks">
-                <li>
-                  <CheckIcon />
-                  Stäm av ditt verkliga sparande och se hur ditt tidigaste år flyttar sig
-                </li>
-                <li>
-                  <CheckIcon />
-                  Spara och jämför planer, och se vad nya års regler ändrar
-                </li>
-              </ul>
-            </div>
           </li>
         </ul>
         <p className="plans-note">
-          Frihetsplan är gratis och tar inte emot pengar från banker, fondbolag eller annonsörer.
-          Koden är öppen.
+          Frihetsplan tar inte emot pengar från banker, fondbolag eller annonsörer.{" "}
+          <a href="https://github.com/drakeaxelrod/frihetsplan" rel="noopener noreferrer">
+            Koden är öppen
+          </a>
+          .
         </p>
       </Reveal>
 

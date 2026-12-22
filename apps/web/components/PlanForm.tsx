@@ -693,21 +693,24 @@ export function PlanForm(props: {
                 satt({ sparande: v });
               }}
             />
-            <TextField
-              id={`${id}-spartill`}
-              label="Slutar spara vid, om det är innan du slutar arbeta"
-              hint={
-                sparandetSlut(person, regelAr)
-                  ? "Den åldern är redan nådd, så inget månadssparande räknas i planen."
-                  : "Lämna tomt om sparandet fortsätter så länge lönen gör det. Med en ålder här räknas månadssparandet till året innan, medan lönen fortsätter. Det kallas ibland Coast FIRE."
-              }
-              value={person.sparaTill ?? ""}
-              onChange={(v) => {
-                satt({ sparaTill: v });
-              }}
-              suffix="år"
-              maxLength={3}
-            />
+            <details className="optional-field" open={(person.sparaTill ?? "").trim() !== ""}>
+              <summary>Slutar du spara innan du slutar arbeta?</summary>
+              <TextField
+                id={`${id}-spartill`}
+                label="Slutar spara vid"
+                hint={
+                  sparandetSlut(person, regelAr)
+                    ? "Den åldern är redan nådd, så inget månadssparande räknas i planen."
+                    : "Lämna tomt om sparandet fortsätter så länge lönen gör det. Med en ålder här räknas månadssparandet till året innan, medan lönen fortsätter. Det kallas ibland Coast FIRE."
+                }
+                value={person.sparaTill ?? ""}
+                onChange={(v) => {
+                  satt({ sparaTill: v });
+                }}
+                suffix="år"
+                maxLength={3}
+              />
+            </details>
             <KronorField
               id={`${id}-isk`}
               label="Sparat på investeringssparkonto i dag"

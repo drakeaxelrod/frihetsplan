@@ -30,6 +30,9 @@ import {
   type Pensionstyp,
   type PersonData,
   type PlanData,
+  MAX_UTGIFTSANDRINGAR,
+  tomUtgiftsandring,
+  type UtgiftsandringData,
 } from "@/lib/plan";
 
 const KONTO: Record<Konto, string> = {
@@ -344,6 +347,99 @@ function Handelser(props: {
               }}
             >
               {HANDELSE[typ].toLocaleLowerCase("sv")}
+            </button>
+          ))}
+        </p>
+      ) : null}
+    </fieldset>
+  );
+}
+
+const ANDRING = { mindre: "Utgifterna minskar", mer: "Utgifterna ökar" } as const;
+
+/** Lasting changes in the spending from a given year: a mortgage paid off, children moving out. */
+function Utgiftsandringar(props: {
+  rader: readonly UtgiftsandringData[];
+  set: (rader: readonly UtgiftsandringData[]) => void;
+}) {
+  const { rader, set } = props;
+  const laggTill = (typ: UtgiftsandringData["typ"]) => {
+    const used = new Set(rader.map((x) => x.id));
+    let n = 1;
+    while (used.has(`u${String(n)}`)) n += 1;
+    set([...rader, tomUtgiftsandring(`u${String(n)}`, typ)]);
+  };
+  const andra = (id: string, patch: Partial<UtgiftsandringData>) => {
+    set(rader.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+  };
+  return (
+    <fieldset>
+      <legend>Utgifter som ändras</legend>
+      <p className="hint">
+        Valfritt. Om utgifterna blir lägre eller högre från ett visst år och framåt, till exempel
+        när bolånet är betalt, när barnen flyttar hemifrån eller vid en flytt. Skriv ändringen per
+        månad i dagens penningvärde. Den gäller från det året och alla år efter, och räknas från det
+        år någon i hushållet har slutat arbeta. En ändring som redan har börjat gäller från planens
+        första år.
+      </p>
+      {rader.map((x) => (
+        <fieldset className="pension" key={x.id}>
+          <legend>{ANDRING[x.typ]}</legend>
+          <div className="grid-3">
+            <TextField
+              id={`plan-${x.id}-ar`}
+              label="Från år"
+              maxLength={4}
+              value={x.ar}
+              invalid={x.ar.trim() !== "" && !/^\d{4}$/.test(x.ar.trim())}
+              onChange={(ar) => {
+                andra(x.id, { ar });
+              }}
+            />
+            <KronorField
+              id={`plan-${x.id}-belopp`}
+              label={x.typ === "mindre" ? "Minskar med, per månad" : "Ökar med, per månad"}
+              value={x.belopp}
+              onChange={(belopp) => {
+                andra(x.id, { belopp });
+              }}
+            />
+            <div className="field">
+              <label htmlFor={`plan-${x.id}-namn`}>Vad det gäller</label>
+              <input
+                id={`plan-${x.id}-namn`}
+                maxLength={60}
+                value={x.namn}
+                onChange={(event) => {
+                  andra(x.id, { namn: event.target.value });
+                }}
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              set(rader.filter((r) => r.id !== x.id));
+            }}
+          >
+            Ta bort ändringen
+          </button>
+        </fieldset>
+      ))}
+      {rader.length < MAX_UTGIFTSANDRINGAR ? (
+        <p className="add-row">
+          Lägg till:
+          {(["mindre", "mer"] as const).map((typ) => (
+            <button
+              key={typ}
+              type="button"
+              className="link"
+              onClick={() => {
+                laggTill(typ);
+              }}
+            >
+              {ANDRING[typ].toLocaleLowerCase("sv")}
             </button>
           ))}
         </p>
@@ -777,6 +873,12 @@ export function PlanForm(props: {
           value={plan.borsfall}
           onChange={(v) => {
             set({ borsfall: v });
+          }}
+        />
+        <Utgiftsandringar
+          rader={plan.utgiftsandringar ?? []}
+          set={(utgiftsandringar) => {
+            set({ utgiftsandringar });
           }}
         />
         <Handelser

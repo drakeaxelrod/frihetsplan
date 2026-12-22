@@ -25,7 +25,7 @@ import {
 } from "@/lib/malbild";
 import { KronorField } from "@/components/fields";
 import { RETURN_ASSUMPTIONS } from "@/lib/assumptions";
-import { harSparstopp, SPARSTOPP_NOT, tolka, type PlanData } from "@/lib/plan";
+import { harSparstopp, SPARSTOPP_NOT, tolka, UTGIFTSANDRING_NOT, type PlanData } from "@/lib/plan";
 import { hushallMedAvstamning, type Avstamning } from "@/lib/uppfoljning";
 import { DEFAULT_YEAR } from "@/lib/years";
 
@@ -295,11 +295,12 @@ function Fordjupning(props: {
             {maxUtgifter === undefined
               ? "Räknar."
               : maxUtgifter === null
-                ? "Planen håller inte ens utan utgifter efter arbetslivet."
+                ? "Planen håller inte ens utan de löpande utgifterna efter arbetslivet."
                 : `Planen håller med utgifter upp till ${maxUtgifter.toLocaleString("sv-SE")} kr per månad efter att lönen upphört. I planen står ${nuUtgifter.toLocaleString("sv-SE")} kr.`}
           </p>
           <p className="hint">
             Med det valda antagandet och åldrarna i planen. Inte ett råd om vad du bör spendera.
+            {(hushall.utgiftsandringar?.length ?? 0) > 0 ? ` ${UTGIFTSANDRING_NOT}` : ""}
           </p>
         </div>
       </div>
@@ -425,6 +426,7 @@ function Karta(props: { plan: PlanData; senaste: Avstamning | null; visas: boole
         </p>
       ) : null}
       <p className="hint">
+        {(hushall.utgiftsandringar?.length ?? 0) > 0 ? `${UTGIFTSANDRING_NOT} ` : ""}
         Välj en ruta för att läsa ut den. Varje ruta är planen räknad en gång till med det slutåret
         och de utgifterna, allt annat lika. Bocken betyder att pengarna räcker hela planen, krysset
         att de tar slut. Rutan med ram är planen som den står. Rutnätet visar vad uträkningen ger,

@@ -52,11 +52,11 @@ export default function Home() {
               </span>
               <span>
                 <LockIcon />
-                Beräknas i webbläsaren
+                Räknas i webbläsaren
               </span>
               <span>
                 <ScaleIcon />
-                Inga provisioner
+                Öppen kod
               </span>
             </p>
           </div>

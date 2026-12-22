@@ -254,3 +254,85 @@ describe("an age at which the saving stops", () => {
     expect(tidigasteAr(hushall(tidigt))).toBe(tidigasteAr(hushall(sent)));
   });
 });
+
+describe("spending that changes", () => {
+  const hushall = (data: PlanData, ar = AR) => {
+    const t = tolka(data, ar);
+    if (!t.ok) throw new Error(t.saknas.join(", "));
+    return t.plan;
+  };
+  const andring = (ar: string, belopp: string, typ: "mindre" | "mer" = "mindre") => ({
+    id: `u${ar}${typ}`,
+    typ,
+    ar,
+    belopp,
+    namn: "Bolånet betalt",
+  });
+  it("a change is passed on per year, in year order, and an empty row is left out", () => {
+    const p = hushall({
+      ...plan,
+      utgiftsandringar: [
+        andring("2050", "1 000", "mer"),
+        andring("2040", "6 000"),
+        andring("", ""),
+      ],
+    });
+    expect(p.hushall.utgiftsandringar).toEqual([
+      { franAr: 2040, typ: "mindre", beloppPerAr: oreFromSek("72000") },
+      { franAr: 2050, typ: "mer", beloppPerAr: oreFromSek("12000") },
+    ]);
+    expect(hushall(plan).hushall.utgiftsandringar).toBeUndefined();
+  });
+  it("a change that has started already counts from the plan's first year", () => {
+    // The plan is read again each new year: a change from this year must not fall away then.
+    const data = { ...plan, utgiftsandringar: [andring(String(AR), "6000")] };
+    expect(hushall(data, AR - 1).hushall.utgiftsandringar?.[0]?.franAr).toBe(AR);
+    expect(hushall(data, AR).hushall.utgiftsandringar?.[0]?.franAr).toBe(AR);
+    const tidigare = { ...plan, utgiftsandringar: [andring(String(AR - 3), "6000")] };
+    expect(hushall(tidigare).hushall.utgiftsandringar?.[0]?.franAr).toBe(AR);
+  });
+  it("lower spending from a year on gives an earlier or equal earliest year", () => {
+    const utan = hushall(plan);
+    const med = hushall({ ...plan, utgiftsandringar: [andring("2045", "8000")] });
+    const ar = (p: typeof utan) =>
+      tidigasteAr({ ...p.hushall, realAvkastning: p.avkastning[1] }) ?? Infinity;
+    expect(ar(med)).toBeLessThanOrEqual(ar(utan));
+  });
+  it("asks again for a half-typed change, a year after the plan and a decrease past zero", () => {
+    const halv = tolka({ ...plan, utgiftsandringar: [andring("2040", "")] }, AR);
+    expect(halv.ok).toBe(false);
+    if (!halv.ok) expect(halv.saknas).toEqual(["år och belopp för varje ändring av utgifterna"]);
+    expect(tolka({ ...plan, utgiftsandringar: [andring("2190", "1000")] }, AR).ok).toBe(false);
+    const forStor = tolka({ ...plan, utgiftsandringar: [andring("2040", "99000")] }, AR);
+    expect(forStor.ok).toBe(false);
+    if (!forStor.ok) {
+      expect(forStor.saknas).toEqual([
+        "ändring av utgifterna: minskningen är större än utgifterna det året",
+      ]);
+    }
+  });
+  it("two changes from the same year are judged together, in either order", () => {
+    // Spending 28 000: 30 000 less and 10 000 more the same year is 8 000 a month, not below zero.
+    const ner = andring("2040", "30000");
+    const upp = andring("2040", "10000", "mer");
+    for (const rader of [
+      [ner, upp],
+      [upp, ner],
+    ]) {
+      expect(tolka({ ...plan, utgiftsandringar: rader }, AR).ok).toBe(true);
+    }
+  });
+  it("survives saving, a link and a file, and rows with the same id are refused", () => {
+    const data: PlanData = {
+      ...plan,
+      utgiftsandringar: [andring("2040", "6000"), andring("2050", "2000", "mer")],
+    };
+    expect(lasPlan(JSON.parse(JSON.stringify(data)))).toEqual(data);
+    expect(
+      lasPlan({ ...data, utgiftsandringar: [{ ...andring("2040", "1"), typ: "annat" }] }),
+    ).toBeNull();
+    expect(
+      lasPlan({ ...data, utgiftsandringar: [andring("2040", "1"), andring("2040", "2")] }),
+    ).toBeNull();
+  });
+});

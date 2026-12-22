@@ -10,7 +10,15 @@ import {
   type Ore,
   type Rate,
 } from "@frihetsplan/rules";
-import type { Handelse, Historikmetod, Hushall, Konto, Pension, Person } from "@frihetsplan/sim";
+import type {
+  Handelse,
+  Historikmetod,
+  Hushall,
+  Konto,
+  Pension,
+  Person,
+  Utgiftsandring,
+} from "@frihetsplan/sim";
 import { RETURN_ASSUMPTIONS } from "./assumptions";
 import { parseKronor } from "./format";
 
@@ -78,6 +86,24 @@ export function tomHandelse(id: string, typ: HandelseData["typ"]): HandelseData 
   return { id, typ, ar: "", belopp: "", namn: "" };
 }
 
+/** A lasting change in the yearly spending from one year on, as typed. */
+export interface UtgiftsandringData {
+  readonly id: string;
+  /** "mindre": the spending goes down from that year. "mer": it goes up. */
+  readonly typ: "mindre" | "mer";
+  readonly ar: string;
+  /** Per month, in today's money. */
+  readonly belopp: string;
+  /** The user's own word for it. Not used in the calculation. */
+  readonly namn: string;
+}
+
+export const MAX_UTGIFTSANDRINGAR = 6;
+
+export function tomUtgiftsandring(id: string, typ: UtgiftsandringData["typ"]): UtgiftsandringData {
+  return { id, typ, ar: "", belopp: "", namn: "" };
+}
+
 export interface PlanData {
   readonly version: 1;
   readonly personer: readonly PersonData[];
@@ -101,6 +127,8 @@ export interface PlanData {
   readonly historikmetod?: Historikmetod;
   /** One-off amounts. Absent in plans saved before they existed. */
   readonly handelser?: readonly HandelseData[];
+  /** Lasting changes in the spending: a mortgage paid off, children who move out. */
+  readonly utgiftsandringar?: readonly UtgiftsandringData[];
 }
 
 export const HORISONTER = [85, 90, 95, 100] as const;
@@ -344,6 +372,16 @@ export function tolka(data: PlanData, regelAr: number, startAr: number = regelAr
   if (lasta.some((x) => x.ar === undefined || x.belopp === undefined)) {
     saknas.push("år och belopp för varje engångsbelopp");
   }
+  const andringar = (data.utgiftsandringar ?? [])
+    .filter((x) => x.ar.trim() !== "" || x.belopp.trim() !== "")
+    .map((x) => ({
+      typ: x.typ,
+      ar: /^\d{4}$/.test(x.ar.trim()) ? Number(x.ar.trim()) : undefined,
+      belopp: x.belopp.trim() === "" ? undefined : parseKronor(x.belopp),
+    }));
+  if (andringar.some((x) => x.ar === undefined || x.belopp === undefined)) {
+    saknas.push("år och belopp för varje ändring av utgifterna");
+  }
   if (aktieandel === undefined) saknas.push("andel aktier");
   if (ovrig === undefined) saknas.push("avkastning på det som inte är aktier");
 
@@ -378,6 +416,40 @@ export function tolka(data: PlanData, regelAr: number, startAr: number = regelAr
     }
     handelser.push({ ar: x.ar, typ: x.typ, belopp: x.belopp });
   }
+  // A change counts from its year, or from the plan's first year when it has started already:
+  // the plan is read again each new year, and a change that has begun must not fall away.
+  const utgiftsandringar: Utgiftsandring[] = [];
+  for (const x of [...andringar].sort((a, b) => (a.ar ?? 0) - (b.ar ?? 0))) {
+    if (x.ar === undefined || x.belopp === undefined || x.belopp === 0) continue;
+    if (x.ar > tillAr) {
+      return {
+        ok: false,
+        saknas: [`ändring av utgifterna: året ${String(x.ar)} ligger efter planens slut`],
+      };
+    }
+    utgiftsandringar.push({
+      franAr: Math.max(x.ar, startAr),
+      typ: x.typ,
+      beloppPerAr: perAr(x.belopp),
+    });
+  }
+  // The spending cannot go below zero at any point: a larger decrease is a typing mistake.
+  // Changes from the same year count together, as in the projection.
+  const nettoPerAr = new Map<number, number>();
+  for (const x of utgiftsandringar) {
+    const netto = x.typ === "mer" ? x.beloppPerAr : 0 - x.beloppPerAr;
+    nettoPerAr.set(x.franAr, (nettoPerAr.get(x.franAr) ?? 0) + netto);
+  }
+  let lopande: number = perAr(utgifter);
+  for (const [, netto] of [...nettoPerAr.entries()].sort(([a], [b]) => a - b)) {
+    lopande += netto;
+    if (lopande < 0) {
+      return {
+        ok: false,
+        saknas: ["ändring av utgifterna: minskningen är större än utgifterna det året"],
+      };
+    }
+  }
   const satser = skattesatserForKommun(regelAr, kommun);
   const forstaSlut = Math.max(
     startAr,
@@ -394,6 +466,7 @@ export function tolka(data: PlanData, regelAr: number, startAr: number = regelAr
         utgifterPerAr: perAr(utgifter),
         avgift,
         ...(handelser.length > 0 ? { handelser } : {}),
+        ...(utgiftsandringar.length > 0 ? { utgiftsandringar } : {}),
         kommunalSkattesats: satser.kommunalSkattesats,
         begravningsavgiftssats: satser.begravningsavgiftssats,
       },
@@ -425,6 +498,10 @@ export type Sak = "lon" | "sparande" | "kapital" | "allman" | "tjanstepension";
 export function harSparstopp(data: PlanData): boolean {
   return data.personer.some((p) => (p.sparaTill ?? "").trim() !== "");
 }
+
+/** Shown where a level of spending is tried or read out in a plan whose spending changes. */
+export const UTGIFTSANDRING_NOT =
+  "Beloppen gäller utgifterna som de är i början. De ändringar av utgifterna som står i planen räknas med ovanpå, från sina år.";
 
 /** Shown wherever a saving is changed or asked for in a plan with such an age. */
 export const SPARSTOPP_NOT =
@@ -612,6 +689,20 @@ export function lasPlan(value: unknown): PlanData | null {
   if (handelser === null || handelser.length > MAX_HANDELSER || handelser.includes(null)) {
     return null;
   }
+  const andringar =
+    v["utgiftsandringar"] === undefined
+      ? []
+      : Array.isArray(v["utgiftsandringar"])
+        ? v["utgiftsandringar"].map(lasUtgiftsandring)
+        : null;
+  if (
+    andringar === null ||
+    andringar.length > MAX_UTGIFTSANDRINGAR ||
+    andringar.includes(null) ||
+    new Set(andringar.map((x) => x?.id)).size !== andringar.length
+  ) {
+    return null;
+  }
   const hela = personer.filter((p): p is PersonData => p !== null);
   const metod = v["historikmetod"];
   const [a, b, c] = avkastning;
@@ -631,8 +722,23 @@ export function lasPlan(value: unknown): PlanData | null {
     ...(handelser.length > 0
       ? { handelser: handelser.filter((x): x is HandelseData => x !== null) }
       : {}),
+    ...(andringar.length > 0
+      ? { utgiftsandringar: andringar.filter((x): x is UtgiftsandringData => x !== null) }
+      : {}),
     ...(metod === "cirkular" || metod === "block" ? { historikmetod: metod } : {}),
   };
+}
+
+function lasUtgiftsandring(value: unknown): UtgiftsandringData | null {
+  const v = record(value);
+  const id = text(v?.["id"]);
+  const typ = v?.["typ"];
+  const ar = text(v?.["ar"]);
+  const belopp = text(v?.["belopp"]);
+  const namn = text(v?.["namn"]);
+  if (id === null || ar === null || belopp === null || namn === null) return null;
+  if (typ !== "mindre" && typ !== "mer") return null;
+  return { id, typ, ar, belopp, namn: namn.slice(0, 60) };
 }
 
 function lasHandelse(value: unknown): HandelseData | null {

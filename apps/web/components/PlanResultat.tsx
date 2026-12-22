@@ -225,6 +225,8 @@ export function PlanResultat(props: {
   const mellan = scenarier[1];
   if (mellan === undefined) return null;
   const antalHaller = scenarier.filter((s) => s.result.haller).length;
+  // Lasting changes in the spending, in the order they start.
+  const andringar = [...(plan.hushall.utgiftsandringar ?? [])].sort((a, b) => a.franAr - b.franAr);
   // People whose saving stops at an age before the wage does.
   const sparstopp = plan.hushall.personer.filter((p) => p.sparaTillAlder !== undefined);
   // A forecast from minPension or Pensionsmyndigheten assumes earning until the withdrawal.
@@ -238,13 +240,13 @@ export function PlanResultat(props: {
   // How much of the spending the pensions cover in the plan's last year, when nobody works.
   const sista = mellan.result.ar.at(-1);
   const tackning =
-    sista && plan.hushall.utgifterPerAr > 0 && sista.personer.every((p) => !p.arbetar)
+    sista && sista.utgifter > 0 && sista.personer.every((p) => !p.arbetar)
       ? {
           ar: sista.ar,
           racker: sista.underskott === 0,
           procent: Math.floor(
             (sista.personer.reduce((sum, p) => sum + p.inkomstEfterSkatt, 0) * 100) /
-              plan.hushall.utgifterPerAr,
+              sista.utgifter,
           ),
         }
       : null;
@@ -446,6 +448,9 @@ export function PlanResultat(props: {
         sannolikheter: att pengarna räcker i två av tre betyder inte två chanser av tre. Tidigaste
         slutår räknas utan hänsyn till åldrarna i planen: {flera ? "ni båda arbetar" : "du arbetar"}{" "}
         fram till det år som prövas.
+        {andringar.length > 0
+          ? ` Utgifterna ändras under planen: ${andringar.map((x) => `${x.typ === "mindre" ? "minskar" : "ökar"} med ${formatWholeKr(Math.round(x.beloppPerAr / 12))} i månaden från ${String(x.franAr)}`).join(", ")}.`
+          : ""}
         {sparstopp.length > 0
           ? ` Månadssparandet räknas till året före ${sparstopp.map((p) => `${String(p.sparaTillAlder)} års ålder (${String(p.fodelsear + (p.sparaTillAlder ?? 0))})`).join(" och ")}, också när ett annat slutår prövas.`
           : ""}

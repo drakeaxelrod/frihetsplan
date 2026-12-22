@@ -53,3 +53,30 @@ broader than Frihetsplan. The subreddit cannot be used to launch a product that 
 Frihetsplan has that the free tools were not seen to have: the working and the rule behind each
 figure, tjänstepension rules per agreement, runs through history, and following a plan over
 time. Whether anyone pays for the last of these is not shown by anything read here.
+
+## Built from this list, 2026-12-22
+- **Spending that changes** ("mortgage amortisation", children): a lasting decrease or
+  increase in the spending from a given year (`utgiftsandringar` in `packages/sim` and the
+  plan form). A change that has started counts from the plan's first year; a decrease past
+  zero is refused; "10 % higher spending" scales the changes too; where a level of spending
+  is tried or read out, the page says the changes come on top.
+- **Saving that stops while the wage goes on** (Coast FIRE) was built the day before.
+
+## Tried and taken out
+- **Money to have left at the end** ("deplete or preserve"). A first version put the amount
+  in as money going out in the plan's last year. The review showed what that does: the
+  amount has to be there net of tax on a sale, a plan with the money is told that it "runs
+  out", and the kept amount is counted as spent in the tax over the plan, the comparison of
+  withdrawal orders and the "left on the accounts" columns. Done properly it is a
+  requirement on the last year's closing balance, reported by itself, and every place that
+  says "the money runs out in year X" has to tell the two apart.
+
+## Not built, and why
+- **What the pension becomes after stopping early.** It needs the pension capital, a return
+  on it and each scheme's divisor, none of which we have from a source. The result says that
+  a ready-made forecast assumes work until the payout.
+- **Moving abroad (SINK).** The tax depends on the treaty with each country.
+- **A lower wage for some years before stopping** inside the plan. The calculator for working
+  less covers one year; in the plan it is one more change to the model with the same reach
+  as the two above.
+- **Importing from minPension.** There is no interface for it.

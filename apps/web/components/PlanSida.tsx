@@ -34,6 +34,7 @@ function lasUtkast(): PlanData | null {
 function faltFor(text: string): string {
   const person = /person (\d)/.exec(text)?.[1] ?? "1";
   const p = `plan-p${person}`;
+  if (text.includes("ändring av utgifterna")) return "plan-utgifter";
   if (text.startsWith("födelseår")) return `${p}-born`;
   if (text.startsWith("ålder att sluta spara")) return `${p}-spartill`;
   if (text.startsWith("ålder att sluta")) return `${p}-sluta`;

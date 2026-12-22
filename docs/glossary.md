@@ -47,6 +47,7 @@ defines meaning only; figures live in `packages/rules/data/`.
 | `Trace` | The record of how a result was computed: steps, figure ids, inputs, outputs |
 | `Situation` | Everything the engine needs about one person for one year, built by `web` |
 | Engångsbelopp | `handelse`, `handelser` | A one-off amount in one year of a plan, in or out, after tax: an inheritance, a sale, a large purchase |
+| Utgiftsändring | `utgiftsandring`, `utgiftsandringar` | A lasting change in the yearly spending from one year on: a mortgage paid off, children who move out |
 | Avstämning | `avstamning` | A check-in: what the accounts were worth on a given day, typed by the user |
 | Påminnelse | `paminnelse` | An email that says it is time to check in, or that paid access is about to renew or end |
 | Pensionsrätt | `pensionsratt` | What a year's income adds to the allmän pension: a sum in kronor, not a pension per month |

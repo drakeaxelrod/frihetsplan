@@ -200,6 +200,7 @@ export function historiskaForlopp(h: Hushall, val: Historikval): Traced<Historik
     begravningsavgiftssats: h.begravningsavgiftssats,
     ...(h.avgift === undefined ? {} : { avgift: h.avgift }),
     ...(h.handelser === undefined ? {} : { handelser: h.handelser }),
+    ...(h.utgiftsandringar === undefined ? {} : { utgiftsandringar: h.utgiftsandringar }),
   };
   const forlopp: Forlopp[] = paths.map((path) => {
     const { result } = projiceraHushall({ ...utanFall, realAvkastningPerAr: path.perAr });

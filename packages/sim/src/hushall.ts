@@ -142,6 +142,18 @@ export interface Handelse {
   readonly person?: number;
 }
 
+/**
+ * A lasting change in the household's yearly spending from one year on: a mortgage that is
+ * paid off, children who move out, a move to somewhere cheaper or dearer. In today's money.
+ */
+export interface Utgiftsandring {
+  /** The first year the change applies to. It applies to every year after it too. */
+  readonly franAr: number;
+  /** "mindre": the spending goes down by `beloppPerAr`. "mer": it goes up. */
+  readonly typ: "mindre" | "mer";
+  readonly beloppPerAr: Ore;
+}
+
 export interface Hushall {
   /** The first projected year. */
   readonly startAr: number;
@@ -153,6 +165,13 @@ export interface Hushall {
   readonly personer: readonly Person[];
   /** What the household spends per year, after tax, from the year the first person stops. */
   readonly utgifterPerAr: Ore;
+  /**
+   * Lasting changes to `utgifterPerAr` from given years on. Changes that start the same year
+   * are added up; then the years are applied in turn to the spending as it stands, and a
+   * decrease stops at zero: a later increase is added to zero, not to a negative amount. Like
+   * the spending itself they matter only from the year the first person stops working.
+   */
+  readonly utgiftsandringar?: readonly Utgiftsandring[];
   /** Yearly real return on the savings, before the fee. */
   readonly realAvkastning: Rate;
   /**
@@ -208,6 +227,12 @@ export interface Hushallsar {
   readonly personer: readonly PersonAr[];
   readonly tillgangarVidAretsIngang: Ore;
   readonly tillgangarVidAretsSlut: Ore;
+  /**
+   * The household's spending this year with the changes that have started: `utgifterPerAr`
+   * and `utgiftsandringar`. The amount is the same in a year when everyone works, though the
+   * spending is not set against the income then.
+   */
+  readonly utgifter: Ore;
   /** What the household's income after tax did not cover of its spending this year. */
   readonly saknasForUtgifter: Ore;
   /** One-off amounts received this year. */
@@ -253,12 +278,14 @@ function checkHushall(h: Hushall): void {
     ),
   ]);
   const handelser = h.handelser ?? [];
+  const utgiftsandringar = h.utgiftsandringar ?? [];
   const years = [
     h.startAr,
     h.regelAr,
     h.tillAr,
     ...(h.borsfall ? [h.borsfall.ar] : []),
     ...handelser.flatMap((x) => [x.ar, x.person ?? 0]),
+    ...utgiftsandringar.map((x) => x.franAr),
   ];
   if (![...years, ...ages].every(Number.isInteger)) {
     throw new RangeError("Years and ages must be whole numbers");
@@ -267,6 +294,7 @@ function checkHushall(h: Hushall): void {
   const amounts = [
     h.utgifterPerAr,
     ...handelser.map((x) => x.belopp),
+    ...utgiftsandringar.map((x) => x.beloppPerAr),
     ...h.personer.flatMap((p) => [
       p.lonPerAr,
       p.sparandePerAr,
@@ -288,6 +316,14 @@ function checkHushall(h: Hushall): void {
     const person = x.typ === "in" ? (x.person ?? 0) : 0;
     if (person < 0 || person >= h.personer.length) {
       throw new RangeError("A one-off amount names a person the household does not have");
+    }
+  }
+  for (const x of utgiftsandringar) {
+    if (x.franAr < h.startAr || x.franAr > h.tillAr) {
+      throw new RangeError("A change in spending must start in a year inside the plan");
+    }
+    if ((x.typ as string) !== "mindre" && (x.typ as string) !== "mer") {
+      throw new RangeError('A change in spending is "mindre" or "mer"');
     }
   }
   for (const p of h.personer) {
@@ -493,6 +529,19 @@ export function projiceraHushall(h: Hushall): Traced<Hushallsprojektion> {
 
     // 3. Planned deposits and what is missing for the household's spending.
     const allaArbetar = inkomster.every((i) => i.arbetar);
+    // The year's spending: the plan's, with every lasting change that has started. Changes
+    // that start the same year are added up first, so their order does not matter; then the
+    // years are applied in turn with a floor at zero after each.
+    const nettoPerAr = new Map<number, number>();
+    for (const x of h.utgiftsandringar ?? []) {
+      if (x.franAr > ar) continue;
+      const netto = x.typ === "mer" ? x.beloppPerAr : 0 - x.beloppPerAr;
+      nettoPerAr.set(x.franAr, (nettoPerAr.get(x.franAr) ?? 0) + netto);
+    }
+    const aretsUtgifter = [...nettoPerAr.entries()]
+      .sort(([a], [b]) => a - b)
+      .reduce((sum, [, netto]) => maxOre(ore(sum + netto), ZERO), h.utgifterPerAr);
+    const andringHittills = aretsUtgifter - h.utgifterPerAr;
     // One-off amounts this year: money in is one more deposit for the person named, money out
     // is added to what is missing.
     const aretsHandelser = (h.handelser ?? []).filter((x) => x.ar === ar);
@@ -517,10 +566,10 @@ export function projiceraHushall(h: Hushall): Traced<Hushallsprojektion> {
     const planerad = (
       allaArbetar
         ? aretsSparande
-        : fordela(maxOre(subOre(summaEfterSkatt, h.utgifterPerAr), ZERO), efterSkatt)
+        : fordela(maxOre(subOre(summaEfterSkatt, aretsUtgifter), ZERO), efterSkatt)
     ).map((belopp, i) => addOre(belopp, at(engangsIn, i)));
     const saknas = addOre(
-      allaArbetar ? ZERO : maxOre(subOre(h.utgifterPerAr, summaEfterSkatt), ZERO),
+      allaArbetar ? ZERO : maxOre(subOre(aretsUtgifter, summaEfterSkatt), ZERO),
       engangsbeloppUt,
     );
     // Money that is to be paid in this year covers what the household is missing before
@@ -731,7 +780,13 @@ export function projiceraHushall(h: Hushall): Traced<Hushallsprojektion> {
           pension: inkomst.pension,
           skatt: skatt.result.skatt,
           inkomst_efter_skatt: skatt.result.efterSkatt,
-          utgifter: allaArbetar ? null : h.utgifterPerAr,
+          utgifter: allaArbetar ? null : aretsUtgifter,
+          ...(andringHittills === 0
+            ? {}
+            : {
+                utgifter_i_planen: h.utgifterPerAr,
+                andring_av_utgifterna_hittills: ore(andringHittills),
+              }),
           engangsbelopp_in: engangsbeloppIn,
           engangsbelopp_ut: engangsbeloppUt,
           engangsbelopp_ur_lon: engangsbeloppUrLon,
@@ -775,6 +830,7 @@ export function projiceraHushall(h: Hushall): Traced<Hushallsprojektion> {
       personer: personrader,
       tillgangarVidAretsIngang,
       tillgangarVidAretsSlut,
+      utgifter: aretsUtgifter,
       saknasForUtgifter: saknas,
       engangsbeloppIn,
       engangsbeloppUt,
@@ -790,7 +846,13 @@ export function projiceraHushall(h: Hushall): Traced<Hushallsprojektion> {
           projicerat_ar: ar,
           alla_arbetar: allaArbetar,
           hushallets_inkomst_efter_skatt: summaEfterSkatt,
-          utgifter: allaArbetar ? null : h.utgifterPerAr,
+          utgifter: allaArbetar ? null : aretsUtgifter,
+          ...(andringHittills === 0
+            ? {}
+            : {
+                utgifter_i_planen: h.utgifterPerAr,
+                andring_av_utgifterna_hittills: ore(andringHittills),
+              }),
           saknas_for_utgifter: saknas,
           engangsbelopp_in: engangsbeloppIn,
           engangsbelopp_ut: engangsbeloppUt,

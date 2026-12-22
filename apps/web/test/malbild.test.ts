@@ -1,5 +1,5 @@
-import { kommuner } from "@frihetsplan/rules";
-import { projiceraHushall } from "@frihetsplan/sim";
+import { kommuner, oreFromSek, rateFromDecimal } from "@frihetsplan/rules";
+import { projiceraHushall, type Hushall } from "@frihetsplan/sim";
 import { describe, expect, it } from "vitest";
 import {
   frihetskurva,
@@ -10,6 +10,7 @@ import {
   hogstaUtgifter,
   kapital,
   malbild,
+  medUtgiftsfaktor,
   milstolpar,
   spak,
   sparkravForAr,
@@ -297,5 +298,24 @@ describe("frihetskurva", () => {
   it("passes through the plan's own point", () => {
     const nu = Math.round(hushall.personer.reduce((sum, p) => sum + p.sparandePerAr, 0) / 1200);
     expect(frihetskurva(hushall, [nu])[0]).toBe(tidigasteAr(hushall));
+  });
+});
+
+describe("spending scaled in a plan whose spending changes", () => {
+  it("scales the plan's spending and every change, so the year's spending moves by the same share", () => {
+    const h: Hushall = {
+      ...hushall,
+      utgiftsandringar: [
+        { franAr: hushall.startAr + 20, typ: "mindre", beloppPerAr: oreFromSek("120000") },
+      ],
+    };
+    const hogre = medUtgiftsfaktor(h, rateFromDecimal("1.1"));
+    const utg = (x: Hushall) => projiceraHushall(x).result.ar.map((y) => y.utgifter);
+    const [fore, efter] = [utg(h), utg(hogre)];
+    for (const i of [0, 25]) {
+      expect((efter[i] ?? 0) / (fore[i] ?? 1)).toBeCloseTo(1.1, 4);
+    }
+    const stress = stresstester(h).find((t) => t.id === "hogre_utgifter");
+    expect(stress?.haller).toBe(projiceraHushall(hogre).result.haller);
   });
 });

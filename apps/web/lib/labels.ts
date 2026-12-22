@@ -109,6 +109,8 @@ export const KEY_LABELS: Record<string, { label: string; kind: ValueKind }> = {
   planerad_insattning: { label: "Planerad insättning", kind: "kr" },
   tackt_for_den_andra: { label: "Uttag för att täcka det den andra saknade", kind: "kr" },
   alla_arbetar: { label: "Alla i hushållet arbetar", kind: "janej" },
+  utgifter_i_planen: { label: "Utgifter i planen, före ändringar", kind: "kr" },
+  andring_av_utgifterna_hittills: { label: "Ändringar av utgifterna som har börjat", kind: "kr" },
   hushallets_inkomst_efter_skatt: { label: "Hushållets inkomst efter skatt", kind: "kr" },
   alder: { label: "Ålder", kind: "tal" },
   arbetar: { label: "Arbetar", kind: "janej" },
@@ -357,6 +359,13 @@ export const FIGURE_LABELS: Record<string, string> = {
     "Ålder då arbetsgivaren inte längre betalar full avgift",
   "tjanstepension.tidigaste_alder": "Tidigaste ålder för utbetalning av tjänstepension",
   "tjanstepension.kortaste_utbetalningstid": "Kortaste utbetalningstid för tjänstepension, år",
+  "tjanstepension.kortaste_utbetalningstid_till_slutalder":
+    "Kortaste utbetalningstid när utbetalningen slutar vid en viss ålder, år",
+  "tjanstepension.slutalder_for_kortare_tid": "Ålder då en kortare utbetalning ska sluta",
+  "af.schablonmetoden.procent":
+    "Schablonmetoden: andel av ersättningen som får räknas som omkostnadsbelopp",
+  "basbelopp.forhojt_prisbasbelopp": "Förhöjt prisbasbelopp",
+  "begravningsavgift.procent": "Begravningsavgift",
   "arbetsgivaravgift.arbetsgivaravgifter_procent": "Arbetsgivaravgifter",
   "arbetsgivaravgift.allman_loneavgift_procent": "Allmän löneavgift",
   "sarskild_loneskatt.pensionskostnader_procent": "Särskild löneskatt på pensionskostnader",

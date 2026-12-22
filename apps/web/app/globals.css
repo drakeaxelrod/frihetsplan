@@ -5217,3 +5217,21 @@ table.years.sources-table th:last-child {
 .loading-page {
   min-height: 100vh;
 }
+
+/* Short facts in a row: each stays on one line, and the row wraps between them, not inside. */
+.hero .trust,
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+}
+
+.trust span,
+.tag,
+.site-nav a {
+  white-space: nowrap;
+}
+
+.trust span {
+  flex: none;
+}

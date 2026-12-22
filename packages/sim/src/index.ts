@@ -7,6 +7,7 @@ export {
   projiceraHushall,
   tidigasteSlutaJobbaAr,
   type Handelse,
+  type Utgiftsandring,
   type Hushall,
   type Hushallsar,
   type Hushallsprojektion,

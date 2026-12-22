@@ -5,6 +5,7 @@ import {
   rateFromDecimal,
   subtractRates,
   type Ore,
+  type Rate,
 } from "@frihetsplan/rules";
 import { projiceraHushall, tidigasteSlutaJobbaAr, type Hushall } from "@frihetsplan/sim";
 import { SENASTE_SLUTALDER } from "./plan";
@@ -281,6 +282,26 @@ export interface Stresstest {
   readonly saknasIdag: number | null;
 }
 
+/**
+ * The household with all its spending scaled by `faktor`: the plan's spending and every
+ * lasting change to it, so that "10 % higher" is 10 % higher in every year.
+ */
+export function medUtgiftsfaktor(h: Hushall, faktor: Rate): Hushall {
+  return {
+    ...h,
+    utgifterPerAr: applyRate(h.utgifterPerAr, faktor, "floor"),
+    ...(h.utgiftsandringar === undefined
+      ? {}
+      : {
+          utgiftsandringar: h.utgiftsandringar.map((x) => ({
+            ...x,
+            // A decrease is rounded down like the spending, so that it never exceeds it.
+            beloppPerAr: applyRate(x.beloppPerAr, faktor, "floor"),
+          })),
+        }),
+  };
+}
+
 /** Each test changes one thing in the plan. The figures of the changes are in the labels. */
 export const STRESS = { borsfall: "40", pension: "20", utgifter: "10", alder: 105 } as const;
 
@@ -311,7 +332,10 @@ export function stresstester(h: Hushall): Stresstest[] {
         })),
       },
     ],
-    ["hogre_utgifter", { ...h, utgifterPerAr: skala(h.utgifterPerAr, STRESS.utgifter) }],
+    [
+      "hogre_utgifter",
+      medUtgiftsfaktor(h, rateFromDecimal(String(Number(STRESS.utgifter) / 100 + 1))),
+    ],
     ["langre_liv", { ...h, tillAr: Math.max(h.tillAr, yngst + STRESS.alder) }],
   ];
   const senast = Math.min(
@@ -383,14 +407,7 @@ export function vadHanderOm(h: Hushall): Vadom[] {
     ["sparar_mer", sparare === -1 ? null : medSparande(h, sparandeNu(h) + VADOM.sparande)],
     [
       "lagre_utgifter",
-      {
-        ...h,
-        utgifterPerAr: applyRate(
-          h.utgifterPerAr,
-          rateFromDecimal(String(1 - Number(VADOM.utgifter) / 100)),
-          "floor",
-        ),
-      },
+      medUtgiftsfaktor(h, rateFromDecimal(String(1 - Number(VADOM.utgifter) / 100))),
     ],
     [
       "lagre_avkastning",

@@ -17,7 +17,8 @@ This file is the shared source of truth for every agent (Claude Code reads it th
    fund, insurer, bank or product, and never tells a user what they should do with their money.
    See `docs/compliance.md`. If a feature drifts toward advice, stop and raise it. Revenue comes
    from users, never from financial providers: no affiliate links, referral fees, ads or
-   sponsored placements (ADR 0005). Since ADR 0022 nothing is sold at all: everything is free.
+   sponsored placements (ADR 0005). Since ADR 0022 nothing is sold at all: everything is free. A voluntary
+   contribution is possible through one plain link to Ko-fi and buys nothing (ADR 0024).
 3. **Show the working.** Every result a user sees must be traceable: which rule, which year, which
    inputs. No black-box numbers in the UI.
 4. **Privacy by default.** No BankID, no bank or broker logins, no scraping of a user's accounts.

@@ -61,6 +61,13 @@ export default function Page() {
         svara och för att rätta fel, och tas bort när ärendet är klart.
       </p>
 
+      <h2>Om du ger ett bidrag</h2>
+      <p>
+        Länken Stöd projektet går till Ko-fi, ett annat företag. Ingenting skickas dit förrän du
+        själv följer länken. Betalar du där är det Ko-fi och betaltjänsten som hanterar dina
+        uppgifter, och jag ser det namn och det meddelande du väljer att lämna.
+      </p>
+
       <h2>Ansvarig</h2>
       <p>
         Frihetsplan drivs av Drake Axelrod som ett eget projekt. Frågor om personuppgifter:{" "}

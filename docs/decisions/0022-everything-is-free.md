@@ -25,7 +25,8 @@ firm involves, and the payment functions run against Stripe's sandbox, where the
   the purchase and withdrawal buttons and the terms of sale are removed. The terms page
   describes a free service.
 - **The payment code is removed** together with the accounts it depended on (ADR 0023).
-- **No ads and no money from providers**, as before (ADR 0005). The site has no income.
+- **No ads and no money from providers**, as before (ADR 0005). The site has no income from sales. Voluntary
+  contributions were added later as a plain link (ADR 0024).
 - **The site is open to search engines**: the `noindex` header and tag are removed, and there
   is a sitemap.
 - **No firm and no payment provider are needed.** The Stripe account used for the test is

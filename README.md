@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6" alt="TypeScript, strict mode">
   <img src="https://img.shields.io/badge/accounts-none-0a4a33" alt="No accounts">
   <img src="https://img.shields.io/badge/tracking-none-0a4a33" alt="No tracking">
+  <a href="https://ko-fi.com/drakeaxelrod"><img src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
 
 <p align="center">
@@ -85,6 +86,11 @@ pnpm --filter web dev    # the website on localhost
 ```
 
 There is nothing else to set up: no database, no keys, no environment variables.
+
+## Support
+
+Frihetsplan is free and stays free. If it was useful and you want to help with the running
+costs, there is a [Ko-fi page](https://ko-fi.com/drakeaxelrod). A contribution buys nothing extra.
 
 ## Notes
 

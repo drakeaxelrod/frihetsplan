@@ -72,6 +72,11 @@ export function SiteFooter() {
               <li>
                 <Link href="/villkor/">Villkor</Link>
               </li>
+              <li>
+                <a href="https://ko-fi.com/drakeaxelrod" rel="noopener noreferrer">
+                  Stöd projektet
+                </a>
+              </li>
             </ul>
           </nav>
         </div>

@@ -80,6 +80,14 @@ export default function Page() {
         Ingenting. Räknarna, hela planen och uppföljningen är gratis. Frihetsplan tar inte emot
         pengar från banker, fondbolag eller försäkringsbolag och visar ingen reklam.
       </p>
+      <p id="stod">
+        Vill du bidra till driften går det att ge ett frivilligt bidrag på{" "}
+        <a href="https://ko-fi.com/drakeaxelrod" rel="noopener noreferrer">
+          Ko-fi
+        </a>
+        . Ett bidrag ändrar ingenting: allt på sidan är gratis för alla, och ingen får något extra.
+        Betalningen sker hos Ko-fi och inte här.
+      </p>
     </article>
   );
 }

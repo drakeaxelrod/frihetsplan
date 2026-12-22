@@ -1,0 +1,14 @@
+packages:
+  - packages/*
+  - apps/*
+  - tools/*
+minimumReleaseAgeExclude:
+  - prettier@3.10.3
+
+# The default store under the home directory is on another filesystem from this checkout here,
+# so pnpm cannot hard-link from it. Keep the store inside the project (git-ignored).
+storeDir: .pnpm-store
+
+# esbuild (used by tsx) works without its install script.
+allowBuilds:
+  esbuild: false

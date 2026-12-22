@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+*.md
+.pnpm-store/
+.claude/
+packages/rules/test/fixtures/
+packages/rules/data/*/skattesatser.ts
+apps/web/.next/
+apps/web/out/
+apps/web/next-env.d.ts
+packages/rules/data/pensionsaldrar.ts
+packages/rules/data/tjanstepensionsavtal.ts
+packages/sim/test/fixtures/

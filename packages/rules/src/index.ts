@@ -1,0 +1,13 @@
+export * from "./money";
+export * from "./figure";
+export * from "./trace";
+export * from "./data";
+export * from "./isk";
+export * from "./kf";
+export * from "./inkomstskatt";
+export * from "./af";
+export * from "./skattesatser";
+export { DATA_YEARS, KOMMUNER } from "../data/index";
+export * from "./pensionsalder";
+export * from "./tjanstepension";
+export * from "./kapital";

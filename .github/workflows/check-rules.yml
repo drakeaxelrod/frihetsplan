@@ -1,0 +1,63 @@
+name: Check rules against official sources
+
+# ADR 0006. Daily from November to January, when next year's figures are published; weekly
+# otherwise. Opens (or updates) an issue when something differs. Never changes rules data; a
+# passing run records its date in apps/web/data/rules-checked.json for the site to show.
+on:
+  schedule:
+    - cron: "17 5 * 11,12,1 *"
+    - cron: "17 5 * 2-10 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: check
+        run: |
+          set +e
+          (cd tools/check-rules && pnpm exec tsx src/main.ts) > findings.txt 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat findings.txt
+      - name: Record the date of a passing check
+        if: steps.check.outputs.status == '0'
+        run: |
+          # The site shows this date. Only this one file is ever committed from here.
+          printf '{ "date": "%s" }\n' "$(date -u +%F)" > apps/web/data/rules-checked.json
+          if ! git diff --quiet -- apps/web/data/rules-checked.json; then
+            git config user.name "rule-checker"
+            git config user.email "rule-checker@users.noreply.github.com"
+            git add apps/web/data/rules-checked.json
+            git commit -m "Rules checked against official sources"
+            git push
+          fi
+      - name: Open or update the issue
+        if: steps.check.outputs.status != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Rule check: stored figures or cited laws need a look"
+          {
+            echo "The scheduled rule check found the following. Use the verify-figure skill for each figure; do not edit values without reading the source."
+            echo
+            echo '```'
+            cat findings.txt
+            echo '```'
+          } > body.md
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi

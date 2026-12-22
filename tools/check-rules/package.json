@@ -1,0 +1,22 @@
+{
+  "name": "@frihetsplan/check-rules",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsx src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "import-skattesatser": "tsx src/import-skattesatser.ts",
+    "jamfor-skatteverket": "tsx src/skatteverket-kalkyl.ts",
+    "personor": "tsx src/personor.ts"
+  },
+  "dependencies": {
+    "@frihetsplan/rules": "workspace:*",
+    "@frihetsplan/sim": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "tsx": "^4.20.0"
+  }
+}

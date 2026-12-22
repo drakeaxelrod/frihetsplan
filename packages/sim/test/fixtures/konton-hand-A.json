@@ -1,0 +1,58 @@
+[
+  {
+    "opening": 170000000,
+    "kapitalskatt": 3573550,
+    "uttag": 20991550,
+    "isk": 82800000,
+    "kf": 51147630,
+    "af": 19673745,
+    "total": 153621375,
+    "underskott": 0,
+    "cost": 11880282,
+    "sch": 630000,
+    "gtax": 2361550,
+    "kftax": 582000
+  },
+  {
+    "opening": 153621375,
+    "kapitalskatt": 3571556,
+    "uttag": 20976198,
+    "isk": 84349961,
+    "kf": 52321601,
+    "af": 0,
+    "total": 136671562,
+    "underskott": 0,
+    "cost": 0,
+    "sch": 638160,
+    "gtax": 2338038,
+    "kftax": 595358
+  },
+  {
+    "opening": 136671562,
+    "kapitalskatt": 1241633,
+    "uttag": 18632610,
+    "isk": 68017458,
+    "kf": 53522518,
+    "af": 0,
+    "total": 121539976,
+    "underskott": 0,
+    "cost": 0,
+    "sch": 632610,
+    "gtax": 0,
+    "kftax": 609023
+  },
+  {
+    "opening": 121539976,
+    "kapitalskatt": 1065501,
+    "uttag": 18442500,
+    "isk": 51310081,
+    "kf": 54751000,
+    "af": 0,
+    "total": 106061081,
+    "underskott": 0,
+    "cost": 0,
+    "sch": 442500,
+    "gtax": 0,
+    "kftax": 623001
+  }
+]

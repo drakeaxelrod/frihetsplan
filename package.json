@@ -1,0 +1,25 @@
+{
+  "name": "frihetsplan",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "release:web": "pnpm test && pnpm typecheck && pnpm lint && pnpm --filter web build && pnpm dlx wrangler@4.176.2 pages deploy apps/web/out --project-name frihetsplan --branch main"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "fast-check": "4.11.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

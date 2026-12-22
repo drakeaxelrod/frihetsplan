@@ -39,7 +39,7 @@ an account, sign in, forgot password, change address.
 
 ## Not done
 - Switching Google on. Needs from Drake: an OAuth client in Google Cloud (type "Web
-  application", authorised redirect `https://yintrblecniafpjtlahb.supabase.co/auth/v1/callback`),
+  application", authorised redirect `https://<project>.supabase.co/auth/v1/callback`),
   its id and secret entered under Authentication, Sign In / Providers, Google in the Supabase
   dashboard, then the privacy text, `NEXT_PUBLIC_GOOGLE_INLOGGNING=ja` (or the constant) and a
   release. Google shows the Supabase project's address on its consent screen until the site

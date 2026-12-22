@@ -39,7 +39,7 @@ browser; only what the user typed is stored.
   copy for development (`supabase start`, needs Docker).
 - **Email:** sign-in codes are sent through Brevo's SMTP service, set in the Supabase
   dashboard (the password is a secret and is not in the repository).
-- **Set up on 2026-12-16** for the project `yintrblecniafpjtlahb` (eu-west-1): the GitHub
+- **Set up on 2026-12-16** for a project in eu-west-1: the GitHub
   integration applies migrations and deploys functions; the site URL, SMTP and the email
   template (`supabase/templates/kod.html`, six-digit code valid 15 minutes) were set in the
   dashboard, because the integration does not apply the `[auth]` part of `config.toml`.

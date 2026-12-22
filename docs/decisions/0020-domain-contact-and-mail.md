@@ -75,3 +75,10 @@ here.
   grants bound what abuse can do; there is no CAPTCHA, on purpose, and a hidden field that
   only programs fill in.
 - `/integritet/` says what is stored when someone writes, and for how long.
+
+## Changed 2026-12-22
+With the accounts gone (ADR 0023) the site sends no mail. The mail provider's account is
+closed and its DNS records (two DKIM names and a verification record) are removed. The DMARC
+record now says `p=reject` with strict alignment, since nothing sends as the domain. Incoming
+mail is still forwarded by Cloudflare Email Routing. The contact form is replaced by the
+address kontakt@frihetsplan.se on the contact page.

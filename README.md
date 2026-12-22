@@ -72,9 +72,6 @@ calculations use is listed with its source and the date it was read on
 | `tools` | A scheduled checker of stored figures against official sources, and a layout check in a real browser |
 | `docs` | Product, architecture, how rules are sourced and tested, decision records and research |
 
-Every result on the site can be opened to show its steps and the rules behind it, and every
-figure the calculations use is listed with its source on https://frihetsplan.se/kallor/.
-
 ## Running it
 
 Node 24 and pnpm (versions are pinned in `package.json`).

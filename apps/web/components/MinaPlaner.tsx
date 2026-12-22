@@ -212,7 +212,7 @@ export function MinaPlaner() {
           ref={fil}
           type="file"
           accept="application/json,.json"
-          className="visually-hidden"
+          hidden
           aria-label="Fil med sparade planer"
           onChange={(event) => {
             const vald = event.target.files?.[0];

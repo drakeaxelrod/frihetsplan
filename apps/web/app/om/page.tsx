@@ -77,8 +77,8 @@ export default function Page() {
 
       <h2>Vad det kostar</h2>
       <p>
-        Ingenting. Räknarna, hela planen och kontot är gratis. Frihetsplan tar inte emot pengar från
-        banker, fondbolag eller försäkringsbolag och visar ingen reklam.
+        Ingenting. Räknarna, hela planen och uppföljningen är gratis. Frihetsplan tar inte emot
+        pengar från banker, fondbolag eller försäkringsbolag och visar ingen reklam.
       </p>
     </article>
   );

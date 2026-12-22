@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Villkor",
   description:
-    "Vad Frihetsplan är och inte är, vem som ansvarar för vad, och vad som gäller för konton.",
+    "Vad Frihetsplan är och inte är, vem som ansvarar för vad, och var det du sparar ligger.",
 };
 
 // Nothing is sold (ADR 0022): the page says what the free service is and is not.

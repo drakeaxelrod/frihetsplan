@@ -6,13 +6,13 @@
 
 <p align="center">
   A free retirement and financial-independence planner for Sweden.<br>
-  <a href="https://frihetsplan.se"><strong>frihetsplan.se</strong></a>
+  <a href="https://frihetsplan.pages.dev"><strong>frihetsplan.pages.dev</strong></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/drakeaxelrod/frihetsplan/actions/workflows/ci.yml"><img src="https://github.com/drakeaxelrod/frihetsplan/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-0a4a33" alt="Licence: MIT"></a>
-  <a href="https://frihetsplan.se"><img src="https://img.shields.io/badge/site-frihetsplan.se-0a4a33" alt="Site: frihetsplan.se"></a>
+  <a href="https://frihetsplan.pages.dev"><img src="https://img.shields.io/badge/site-frihetsplan.pages.dev-0a4a33" alt="Site: frihetsplan.pages.dev"></a>
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6" alt="TypeScript, strict mode">
   <img src="https://img.shields.io/badge/accounts-none-0a4a33" alt="No accounts">
   <img src="https://img.shields.io/badge/tracking-none-0a4a33" alt="No tracking">
@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://frihetsplan.se"><img src="docs/assets/frihetsplan.png" alt="The front page of frihetsplan.se: an example household with sliders for wage, saving, age to stop and spending, and a chart of where the money comes from each year" width="820"></a>
+  <a href="https://frihetsplan.pages.dev"><img src="docs/assets/frihetsplan.png" alt="The front page of the site: an example household with sliders for wage, saving, age to stop and spending, and a chart of where the money comes from each year" width="820"></a>
 </p>
 
 Frihetsplan answers the questions a generic FIRE calculator gets wrong in Sweden: when a
@@ -48,7 +48,7 @@ information and calculations, not financial advice.
 
 Every result opens to show its steps and the rules behind it, and every figure the
 calculations use is listed with its source and the date it was read on
-[frihetsplan.se/kallor](https://frihetsplan.se/kallor/).
+[frihetsplan.pages.dev/kallor](https://frihetsplan.pages.dev/kallor/).
 
 ## How it is built
 

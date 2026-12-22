@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   title: { default: "Frihetsplan", template: "%s | Frihetsplan" },
   description:
     "Räkna på svensk skatt och pension med alla regler och källor synliga. Uträkningarna görs i din webbläsare.",
-  // Every page names its address on frihetsplan.se as the real one, also when it is read from
-  // the pages.dev address or from www (ADR 0020).
+  // Every page names its pages.dev address as the real one, also when it is read from
+  // frihetsplan.se (ADR 0025).
   metadataBase: new URL(SAJT),
   alternates: { canonical: "./" },
   // Open to search engines since everything became free (ADR 0022).

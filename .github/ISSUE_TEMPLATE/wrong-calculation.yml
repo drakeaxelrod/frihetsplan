@@ -11,7 +11,7 @@ body:
     id: page
     attributes:
       label: Page / Sida
-      placeholder: https://frihetsplan.se/plan/
+      placeholder: https://frihetsplan.pages.dev/plan/
     validations:
       required: true
   - type: textarea

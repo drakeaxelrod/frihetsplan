@@ -77,7 +77,7 @@ See `docs/architecture.md` for the layout and the reasons.
 
 ## Working agreements
 
-- Pushing does not deploy. The site at frihetsplan.se (also frihetsplan.pages.dev) is updated only with
+- Pushing does not deploy. The site at frihetsplan.pages.dev (also frihetsplan.se until it lapses, ADR 0025) is updated only with
   `pnpm release:web`, at milestones or when Drake asks (ADR 0010). Do not deploy after every
   change.
 - Small commits with a clear subject line, authored as Drake Axelrod with the address set in

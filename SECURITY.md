@@ -7,6 +7,9 @@ If you find something that puts visitors at risk all the same (a way to run scri
 site, to read what another visitor has saved, or a flaw in how a plan in a link or a file is
 read), please report it privately first.
 
-- Write to security@frihetsplan.se. Say what you found and how to reproduce it.
+- Use GitHub's private report form:
+  https://github.com/drakeaxelrod/frihetsplan/security/advisories/new. Say what you found and
+  how to reproduce it.
+- Mail to security@frihetsplan.se also works until the domain lapses in December 2027.
 - Please do not open a public issue for it.
 - You can expect an answer within a week. There is no bounty.

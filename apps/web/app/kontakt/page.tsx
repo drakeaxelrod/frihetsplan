@@ -14,22 +14,25 @@ export default function Page() {
       <p className="lead">
         Hittar du ett fel i en uträkning vill jag veta det. Förslag och frågor är också välkomna.
       </p>
+      <h2>På GitHub</h2>
       <p>
-        Mejla <a href={`mailto:${KONTAKTADRESS}`}>{KONTAKTADRESS}</a>. Gäller det ett fel: skriv
-        vilken sida det är, vad du fyllde i och vad du väntade dig. Skriv inga personnummer eller
+        Koden är öppen, och fel och förslag lämnas helst som ett ärende där:{" "}
+        <a href="https://github.com/drakeaxelrod/frihetsplan/issues" rel="noopener noreferrer">
+          github.com/drakeaxelrod/frihetsplan/issues
+        </a>
+        . Gäller det ett fel: skriv vilken sida det är, vad du fyllde i och vad du väntade dig.
+        Ärenden kan läsas av alla, så använd påhittade siffror i stället för dina egna.
+      </p>
+      <h2>Med mejl</h2>
+      <p>
+        Har du inget konto på GitHub, eller vill du inte skriva öppet, går det att mejla{" "}
+        <a href={`mailto:${KONTAKTADRESS}`}>{KONTAKTADRESS}</a>. Skriv inga personnummer eller
         kontonummer.
       </p>
       <h2>Bra att veta</h2>
       <p>
         Frihetsplan räknar och förklarar, men ger inte råd om vad du ska göra med dina pengar, och
         sådana frågor går inte att svara på. Läs mer under <Link href="/om/">Om Frihetsplan</Link>.
-      </p>
-      <p>
-        Koden är öppen. Fel och förslag går också att lämna där:{" "}
-        <a href="https://github.com/drakeaxelrod/frihetsplan" rel="noopener noreferrer">
-          github.com/drakeaxelrod/frihetsplan
-        </a>
-        .
       </p>
     </article>
   );

@@ -1,0 +1,36 @@
+name: Wrong calculation / Fel i en uträkning
+description: A result on the site that looks wrong. Svenska går lika bra.
+labels: [calculation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Use invented figures that show the same fault, not your own.
+        Ärenden kan läsas av alla. Använd påhittade siffror som visar samma fel, inte dina egna.
+  - type: input
+    id: page
+    attributes:
+      label: Page / Sida
+      placeholder: https://frihetsplan.se/plan/
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: What was entered / Vad du fyllde i
+      description: Every field that matters, with invented figures. A copied plan link also works.
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What the site showed / Vad sidan visade
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why / Vad du väntade dig, och varför
+      description: A link to the official source helps (Skatteverket, Pensionsmyndigheten).
+    validations:
+      required: true
